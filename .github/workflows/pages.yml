@@ -46,10 +46,10 @@ jobs:
           s = p.read_text(encoding="utf-8")
           needle = "      var html = dec.decode(pt);"
           replacement = needle + """
-      if (page === 'index.html') {
-        html = html.replace("    {id:'profile',t:'Профиль',h:'index.html#profile',c:'#f2c14e'},\\n", '')
-                   .replace('grid-template-columns:repeat(6,1fr)', 'grid-template-columns:repeat(5,1fr)');
-      }"""
+                if (page === 'index.html') {
+                  html = html.replace("    {id:'profile',t:'Профиль',h:'index.html#profile',c:'#f2c14e'},\\n", '')
+                             .replace('grid-template-columns:repeat(6,1fr)', 'grid-template-columns:repeat(5,1fr)');
+                }"""
           if s.count(needle) != 1:
               raise SystemExit("Could not safely locate the page-decryption hook in public/index.html")
           s = s.replace(needle, replacement, 1)
