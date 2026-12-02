@@ -37,6 +37,27 @@ jobs:
           echo "Extracted application:"
           find public -maxdepth 2 -type f | sort
 
+      - name: Remove duplicate Profile navigation tab
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("public/index.html")
+          s = p.read_text(encoding="utf-8")
+          needle = "      var html = dec.decode(pt);"
+          replacement = needle + "\\n      if (page === 'index.html') {\\n        html = html.replace(\\\"    {id:'profile',t:'Профиль',h:'index.html#profile',c:'#f2c14e'},\\\\n\\\", '')\\n                   .replace('grid-template-columns:repeat(6,1fr)', 'grid-template-columns:repeat(5,1fr)');\\n      }"
+          if s.count(needle) != 1:
+              raise SystemExit("Could not safely locate the page-decryption hook in public/index.html")
+          s = s.replace(needle, replacement, 1)
+          p.write_text(s, encoding="utf-8")
+          sw = Path("public/sw.js")
+          cache = sw.read_text(encoding="utf-8")
+          if "profile-app-v14" not in cache:
+              raise SystemExit("Unexpected service-worker cache version; refusing to patch")
+          sw.write_text(cache.replace("profile-app-v14", "profile-app-v15"), encoding="utf-8")
+          print("Profile tab removed from bottom navigation; home-page profile entry retained.")
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
